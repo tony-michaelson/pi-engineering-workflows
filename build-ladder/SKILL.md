@@ -1,9 +1,10 @@
 ---
 name: build-ladder
 description:
-  Drive an approved ladder to completion unattended — per phase a builder
-  subagent, an automatic self-review, the full checks once, then commit, PR,
-  merge and a time report, then the next phase. Load when asked to build,
+  Drive an approved ladder to completion unattended — per review cycle (one
+  phase, or two related phases) a builder subagent per phase, one automatic
+  self-review, the full checks once, then commit, PR, merge and a time
+  report, then the next cycle. Load when asked to build,
   execute, run or "autodrive" a ladder (or a range of its phases) without
   supervising each step.
 ---
@@ -11,16 +12,17 @@ description:
 # Build Ladder
 
 You are the coordinator. Subagents build and review; you own the gates, the
-git operations, the timing and what the user hears. Each phase goes through
-the same loop:
+git operations, the timing and what the user hears. Work moves in **review
+cycles** of one or two phases (see "Review cycles"), and each cycle goes
+through the same loop:
 
 ```
-kickoff → build → (live smoke) → review → checks → ship → time report → next
+kickoff → build (each phase in turn) → (live smoke) → review → checks → ship → time report → next
 ```
 
 The loop is tuned for wall time without reviewing less: builders run only
 scoped checks, the review fixes in parallel and gates itself, and the full
-(slow) checks run exactly once per phase, after the review.
+(slow) checks run exactly once per cycle, after the review.
 
 ## Usage
 
@@ -28,7 +30,41 @@ scoped checks, the review fixes in parallel and gates itself, and the full
 /skills:build-ladder specs/my-feature.ladder.md            # every phase not yet complete
 /skills:build-ladder specs/my-feature.ladder.md 4-7        # phases 4 to 7
 /skills:build-ladder specs/my-feature.ladder.md --stop-after 7
+/skills:build-ladder specs/my-feature.ladder.md --per-phase  # one phase per review cycle
 ```
+
+## Review cycles
+
+Every review pays a large fixed cost whatever the diff size: setup, reading
+docs and specs, every pass's first round, stage reruns, and the full checks
+afterwards. That cost dominates a cycle, and in practice the review is about
+three quarters of a cycle's wall time. So by default **pair adjacent phases
+into one review cycle**: build phase A, then phase B on the same uncommitted
+tree, then one review, one set of checks and one PR for both. Pair
+aggressively. Fewer cycles is the biggest single saving in a ladder build.
+
+Don't go beyond two. Review passes stop at fixed iteration ceilings, so a
+bigger diff leaves more defects unfound, and every round and mutation run
+gets slower; later phases also build on unreviewed bugs. Reviewing the whole
+ladder at the end is the extreme of that and is never the plan.
+
+Choosing pairs, at preflight:
+
+- Pair a phase with the next one when the second depends on the first or
+  touches the same code (same package, port, tables or UI area). Two
+  unrelated phases gain little and make a failure harder to trace.
+- Keep a phase solo only when it has a live smoke, a migration or contract
+  change other phases need settled first, or an expected diff that is
+  very large (several times the ladder's ~1,000-line guide with tests). A
+  phase that is merely large still pairs with a related neighbour.
+- When the odd phase out could go in more than one place, pair the phases
+  that share the most code and leave out the most isolated one.
+- An odd phase left over runs solo. Never pair across the end of the
+  requested range or a `--stop-after` phase.
+- `--per-phase`, or the user saying so, makes every cycle one phase.
+
+Write the pairing into the run checkpoint and tell the user the plan once
+(for example "7+8, 9+10, 11 solo"). If a pairing isn't obvious, ask.
 
 ## Authorisation
 
@@ -95,16 +131,17 @@ and tell the user; do not start an unattended run that a quota error would
 stall. Tony's setup: `~/.pi/agent/extensions/quota-fallback`, switching
 back with `/quota-primary`.
 
-## Step 1: Kickoff (per phase)
+## Step 1: Kickoff (per cycle)
 
-1. Start the phase timer: `date +%s` into a scratch file. Every later stage
-   records its own end time the same way.
+1. Start the cycle timer: `date +%s` into a scratch file. Every later stage
+   (including each phase's build end) records its own end time the same way.
 2. Fresh base: `git fetch origin <base>`, fast-forward the local base if the
    tree is clean, then `git checkout -b <branch> origin/<base> --no-track`.
    Confirm `git rev-parse HEAD` equals `git rev-parse origin/<base>`, and
-   that the previous phase's merge is in it.
+   that the previous cycle's merge is in it.
 3. Branch name: the repo's convention (for example
-   `<handle>/<phase-slug>`).
+   `<handle>/<phase-slug>`; for a pair, the first phase's slug or a
+   combined one).
 
 ## Step 2: Build
 
@@ -155,6 +192,13 @@ Record the build end time. Read the report for deviations and anything not
 done; a gap in a Done-when item goes back to the builder (`SendMessage`)
 before review.
 
+**Second phase of a pair.** Once the first builder's report is clean,
+launch a fresh builder for the second phase in the same turn, on the same
+branch and uncommitted tree. Its prompt says the first phase's work is
+present and uncommitted (name its key files and its new ladder Note),
+that it must build on it, not rewrite it, and that its scoped checks cover
+both phases' packages. Record its build end separately.
+
 ## Step 3: Live smoke (only when the phase has one and it's approved)
 
 If the phase ships a command that touches a real external service (a cloud
@@ -174,8 +218,20 @@ uncommitted scope and follows it end to end, with:
 - **skip its final full validation** (Step 5 runs it); Cross-PR is skipped
   without an open PR; the cold read is skipped unless a second model family
   is available and the code may leave the machine;
-- a short builder summary (what the phase added, the ladder Note's
-  decisions) so reviewers don't re-derive intent;
+- **skip its mutation gate.** Step 5 runs the incremental mutation once
+  per cycle, after the review. Each mutation run takes 15–25 minutes, and
+  repeating it inside the review adds nothing the final run doesn't catch.
+  The driver reports which ignore entries its edits moved or made stale,
+  if it can tell, but never runs mutation itself;
+- **cap the judgement passes at 1–2 iterations**: Code Reuse, Architecture,
+  Documentation, Hygiene and File Size. Their later rounds are mostly taste,
+  not defects. Correctness still repeats until an iteration finds nothing
+  (its own ceiling still applies), because it finds the real bugs. The
+  diff-only stage (Security, Type Safety, Testing) keeps the skill's own
+  ceilings;
+- a short builder summary (what each phase added, the ladder Notes'
+  decisions) so reviewers don't re-derive intent; for a pair, say which
+  files belong to which phase;
 - "record wall-clock start/end for each pass, round and stage";
 - "never end your turn while an agent is running".
 
@@ -183,16 +239,19 @@ Don't touch the tree while it runs. Record the review end time. Read its
 deferred findings: anything critical or warning-level that is fixable here
 goes back to a fixer before Step 5.
 
-## Step 5: Checks (once, after the review)
+## Step 5: Checks (once per cycle, after the review)
 
 Run these yourself, in order, one heavy run at a time:
 
 1. If the review touched the lockfile: a frozen-lockfile install.
 2. The full validation (headless if needed). Report the exit code and task
    counts from the output, not a tail.
-3. The incremental mutation command on changed code. Survivors, stale
-   ignore entries, or a run that can't start go to one fixer agent
-   (prefer a test that kills the mutant over an ignore entry), then rerun.
+3. The incremental mutation command on changed code. This is the cycle's
+   only mutation run, because the review skipped its gate. Update ignore
+   entries that only moved lines, or are stale, yourself, then re-score
+   without rerunning. Real survivors, or a run that can't start, go to one
+   fixer agent (prefer a test that kills the mutant over an ignore entry),
+   then rerun once.
 4. Targeted stress for tests changed since the build.
 5. Test budgets. An over-budget task is raised only with the user's
    approval (a standing "raise to whatever is practical" counts); set it
@@ -211,10 +270,13 @@ with a machine-local cause is named and fixed or flagged, never called
    Then `git add -A` and check the staged names contain no secrets, build
    output, reports or caches. Note anything staged that isn't this phase's.
 2. Confirm the branch still contains `origin/<base>`.
-3. Commit with a Conventional Commits title naming the phase, a body of
-   what it delivers, and the attribution line the environment specifies.
+3. Commit with a Conventional Commits title naming the phase (for a pair,
+   both: "... (phases 7–8)"), a body of what it delivers, the closing lines
+   for every phase issue in the cycle, and the attribution line the
+   environment specifies.
 4. `git show --stat HEAD`, then push.
-5. Open the PR: title as the commit; body = what it delivers (bullets),
+5. Open the PR: title as the commit; body = what it delivers (bullets, one
+   group per phase for a pair),
    review summary (fix count, notable bugs fixed, deferred items),
    budgets raised and why, check results with exit codes, live-smoke
    resources created and destroyed, and "Time report: see the PR comment".
@@ -227,7 +289,7 @@ with a machine-local cause is named and fixed or flagged, never called
 
 Tell the user, in a few lines: PR link, total time and the stage split,
 notable bugs the review caught, deferred items that need a decision, budgets
-raised, external resources created and removed. Then start the next phase,
+raised, external resources created and removed. Then start the next cycle,
 unless the stop condition is reached.
 
 Stop when the requested phases are merged, or the user said to stop after a
@@ -236,13 +298,13 @@ phase. After stopping, start nothing new and file no follow-ups unless asked.
 ## Time report (PR comment)
 
 ```markdown
-## Time report: phase <n> (`<slug>`), soup to nuts
+## Time report: phase <n> (`<slug>`) [and phase <m> (`<slug>`)], soup to nuts
 
 **Total: <h m s>** (branch cut <time> → merged <time>, <date>)
 
 | Stage | Start → end | Duration |
 |---|---|---:|
-| Build | … | … |
+| Build (one row per phase in the cycle) | … | … |
 | Live smoke | … | … |
 | Review (self-review-auto <version>) | … | … |
 | Post-review checks and fixes | … | … |

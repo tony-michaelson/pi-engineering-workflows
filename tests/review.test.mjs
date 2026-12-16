@@ -459,6 +459,9 @@ test("manifest includes every workflow and keeps publication disabled", async ()
   assert.deepEqual(manifest.pi.skills, [
     "./review",
     "./self-review",
+    "./self-review-auto",
+    "./build-ladder",
+    "./create-ladder",
     "./review-respond",
     "./spec-workflow",
     "./spec",
@@ -469,6 +472,7 @@ test("manifest includes every workflow and keeps publication disabled", async ()
     "./commit-workflow",
     "./fix-ci",
     "./test-writing",
+    "./kickoff-agent",
   ]);
   for (const directory of manifest.pi.skills) {
     assert.ok(manifest.files.includes(`${directory.slice(2)}/`));

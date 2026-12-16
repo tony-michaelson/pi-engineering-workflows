@@ -52,6 +52,7 @@ or use `/reload` after installation. The skills also have direct entry points:
 /skill:commit-workflow
 /skill:fix-ci
 /skill:test-writing
+/skill:kickoff-agent 42
 ```
 
 Check installed commands for collisions with commands from other extensions.
@@ -75,6 +76,9 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
 - [commit-workflow/](commit-workflow/SKILL.md): exact selection, messages, hooks, and approved Git/jj recording.
 - [fix-ci/](fix-ci/SKILL.md): revision-matched logs, bounded repair, safe placement and approved push; Actions or supported external providers.
 - [test-writing/](test-writing/SKILL.md): behavioral regressions, real seams, mock isolation, and cleanup.
+- [kickoff-agent/](kickoff-agent/SKILL.md): dispatch a GitHub issue to a Pi agent in a fresh clone and its own
+  herdr workspace, configured per project by a `kickoff.conf`; the agent ships the issue or prepares a plan.
+  Unlike the review commands, its `ship` brief tells the agent to commit, push, open a PR and (if configured) merge.
 
 The extension is deliberately thin. Review instructions stay in the skill,
 not a second prompt embedded in TypeScript. Finding and verdict choices can use

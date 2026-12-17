@@ -8,7 +8,7 @@ Setup already done: this folder ({DIR}) is a fresh clone on branch `{BRANCH}`, c
 4. Full checks, once, after the review: {VALIDATE}. {LOCK} Report exit codes from the output, not a tail. Never lower a coverage, mutation or budget baseline to pass; report an overrun in the PR instead.
 5. Ship:
    - `git status --short`: every untracked file is meant to ship. Stage explicit paths (never secrets, reports or caches) and commit (`/skill:commit-workflow`: Conventional Commits title, a body of what changed, the repository's attribution convention). Push `{BRANCH}`.
-   - Open the PR into `{BASE}` (`/skill:pr-workflow`): what it delivers, tests added, review summary, deferred items, check results with exit codes, and `Fixes #{ISSUE}`.
+   - Open the PR into `{BASE}` (`/skill:pr-workflow`). Its title is exactly `{TICKET}: <description>`: the ticket id, a colon and space, then a one-line sentence-case description of the change with no trailing period, e.g. `SHFT-493: Reset leaderboard month at portal-local midnight`. Keep that title on every rename and on the squash commit. Body: what it delivers, tests added, review summary, deferred items, check results with exit codes, and `Fixes #{ISSUE}`.
    - Gate: `git fetch origin {BASE}`; if it moved, merge it into your branch (no rebase or force-push), rerun what it affects, push.
    - {MERGE}
 6. Report in this pane: the PR link, what changed, check results, deferred items. Then stop. The developer closes this workspace.

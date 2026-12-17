@@ -33,6 +33,7 @@ SKILL=~/path/to/a/skill         # extra skills for the agent (repeatable)
 SYSTEM_PROMPT=~/path/rules.md   # appended to the agent's system prompt (repeatable)
 VALIDATE=npm run validate       # the full check the agent runs once after review
 LOCK=/tmp/my-project-validate.lock   # flock file serialising heavy runs across agents
+TICKET=SHFT-{ISSUE}             # PR title prefix; {ISSUE} is the issue number (default #{ISSUE})
 MERGE=squash                    # none (default: stop at a green PR) | merge | squash | rebase
 RULES=~/path/project-rules.md   # project-specific hard rules appended to the brief
 ```
@@ -58,10 +59,13 @@ name this package's skill directories with `SKILL=`.
    reference), fetches and branches off `origin/<BASE>`, verifies HEAD, copies
    `COPY` paths and runs `INSTALL`. Setup can take minutes: run it in the
    background when the session allows.
-5. **Brief:** `dispatch.sh brief <name> <N> ship|prepare <file>`, with the
+5. **Brief:** `dispatch.sh brief <name> <N> ship|prepare <file> [<ticket-id>]`, with the
    file in a scratch directory outside every clone (no quotes or `$` in the
    path). `ship` builds, self-reviews, validates, opens the PR and merges per
-   `MERGE`; `prepare` reports a plan and changes nothing. Read the filled brief
+   `MERGE`; `prepare` reports a plan and changes nothing. PR titles are
+   `<ticket-id>: <description>` (e.g. `SHFT-493: Reset leaderboard month at
+   portal-local midnight`); pass `<ticket-id>` when the ticket lives in another
+   tracker and its number differs from the issue's. Read the filled brief
    before launching.
 6. **Launch:** `dispatch.sh launch <name> "#<N> <slug>" <file>`. It re-checks
    the label, opens the workspace without focus, starts

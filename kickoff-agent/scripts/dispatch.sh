@@ -4,8 +4,9 @@
 #
 #   dispatch.sh check  <name>                           exit 0 if <name> is unused; else print why, exit 1
 #   dispatch.sh new    <name> <branch>                  clone into $ROOT/<name>, branch off origin/<base>, set up
-#   dispatch.sh brief  <name> <issue> <ship|prepare> <out-file>
-#                                                       fill the brief template into <out-file>
+#   dispatch.sh brief  <name> <issue> <ship|prepare> <out-file> [<ticket-id>]
+#                                                       fill the brief template into <out-file>; the PR title
+#                                                       starts with <ticket-id> (default: TICKET with {ISSUE} filled)
 #   dispatch.sh launch <name> <label> <prompt-file>     create the workspace, start pi with the prompt file
 #
 # $ROOT is $KICKOFF_ROOT, else the nearest ancestor of the current directory holding kickoff.conf.
@@ -31,7 +32,7 @@ find_root() {
 ROOT="$(find_root)"
 
 # kickoff.conf: KEY=value lines, read literally (never sourced). Repeatable keys: COPY, SKILL, SYSTEM_PROMPT.
-REPO="" BASE=main REFERENCE="" SESSION="" INSTALL="" MODEL="" LOCK="" VALIDATE="" MERGE=none RULES=""
+REPO="" BASE=main REFERENCE="" SESSION="" INSTALL="" MODEL="" LOCK="" VALIDATE="" MERGE=none RULES="" TICKET="#{ISSUE}"
 COPY=() SKILL=() SYSTEM_PROMPT=()
 expand() { local v="$1"; [[ "$v" == "~/"* ]] && v="$HOME/${v#\~/}"; printf '%s' "$v"; }
 while IFS= read -r line || [[ -n "$line" ]]; do
@@ -39,7 +40,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   [[ "$line" =~ ^([A-Z_]+)=(.*)$ ]] || die "kickoff.conf: bad line: $line"
   key="${BASH_REMATCH[1]}" val="${BASH_REMATCH[2]}"
   case "$key" in
-    REPO|BASE|REFERENCE|SESSION|INSTALL|MODEL|VALIDATE|MERGE) printf -v "$key" '%s' "$val" ;;
+    REPO|BASE|REFERENCE|SESSION|INSTALL|MODEL|VALIDATE|MERGE|TICKET) printf -v "$key" '%s' "$val" ;;
     LOCK|RULES) printf -v "$key" '%s' "$(expand "$val")" ;;
     COPY) COPY+=("$val") ;;
     SKILL) SKILL+=("$(expand "$val")") ;;
@@ -49,6 +50,8 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 done <"$ROOT/kickoff.conf"
 [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "kickoff.conf: REPO must be owner/name"
 [[ "$BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || die "kickoff.conf: bad BASE"
+t="${TICKET//\{ISSUE\}/1}"; [[ "$t" =~ ^[A-Za-z0-9#][A-Za-z0-9#_-]*$ && "$TICKET" == *"{ISSUE}"* ]] \
+  || die "kickoff.conf: TICKET must be a pattern containing {ISSUE}, e.g. SHFT-{ISSUE} (default #{ISSUE})"
 [[ "$MERGE" =~ ^(none|merge|squash|rebase)$ ]] || die "kickoff.conf: MERGE must be none, merge, squash or rebase"
 SESSION="${KICKOFF_SESSION:-${SESSION:-${HERDR_SESSION:-}}}"
 [[ -n "$SESSION" ]] || die "no herdr session: set SESSION in kickoff.conf or run inside herdr"
@@ -105,15 +108,17 @@ new() {
 }
 
 brief() {
-  local name="$1" issue="$2" mode="$3" out="$4" r json
+  local name="$1" issue="$2" mode="$3" out="$4" ticket="${5:-}" r json
   r="$ROOT/$name"
   [[ -d "$r/.git" ]] || die "no repo at $r; run new first"
   [[ "$issue" =~ ^[0-9]+$ ]] || die "issue must be a number"
   [[ "$mode" =~ ^(ship|prepare)$ ]] || die "mode must be ship or prepare"
   [[ -z "$RULES" || -f "$RULES" ]] || die "RULES file $RULES not found"
+  [[ -n "$ticket" ]] || ticket="${TICKET//\{ISSUE\}/$issue}"
+  [[ "$ticket" =~ ^[A-Za-z0-9#][A-Za-z0-9#_-]*$ ]] || die "bad ticket id '$ticket'"
   json="$(gh issue view "$issue" --repo "$REPO" --json title,url,state)"
   python3 -I "$HERE/fill_brief.py" "$HERE/../assets/brief-$mode.md" "$out" "$json" \
-    "ISSUE=$issue" "REPO=$REPO" "BASE=$BASE" "DIR=$r" "BRANCH=$(git -C "$r" rev-parse --abbrev-ref HEAD)" \
+    "ISSUE=$issue" "TICKET=$ticket" "REPO=$REPO" "BASE=$BASE" "DIR=$r" "BRANCH=$(git -C "$r" rev-parse --abbrev-ref HEAD)" \
     "LOCK_FILE=$LOCK" "VALIDATE_CMD=$VALIDATE" "MERGE_METHOD=$MERGE" "RULES_FILE=$RULES"
   echo "wrote $out"
 }
@@ -147,7 +152,7 @@ cmd="${1:-}"; shift || true
 case "$cmd" in
   check) [[ $# -eq 1 ]] || die "usage: dispatch.sh check <name>"; check "$1" ;;
   new) [[ $# -eq 2 ]] || die "usage: dispatch.sh new <name> <branch>"; new "$@" ;;
-  brief) [[ $# -eq 4 ]] || die "usage: dispatch.sh brief <name> <issue> <ship|prepare> <out-file>"; brief "$@" ;;
+  brief) [[ $# -eq 4 || $# -eq 5 ]] || die "usage: dispatch.sh brief <name> <issue> <ship|prepare> <out-file> [<ticket-id>]"; brief "$@" ;;
   launch) [[ $# -eq 3 ]] || die "usage: dispatch.sh launch <name> <label> <prompt-file>"; launch "$@" ;;
   *) die "usage: dispatch.sh {check|new|brief|launch} ... (see the header of this script)" ;;
 esac

@@ -62,6 +62,7 @@ writeFileSync(
     "LOCK=/tmp/test.lock",
     "VALIDATE=npm run validate",
     "MERGE=squash",
+    "TICKET=SHFT-{ISSUE}",
     "",
   ].join("\n"),
 );
@@ -156,11 +157,22 @@ test("brief fills every placeholder and refuses a closed issue", () => {
   assert.match(text, /`flock \/tmp\/test\.lock <command>`/);
   assert.match(text, /`npm run validate`/);
   assert.match(text, /gh pr merge <n> --squash/);
+  assert.match(text, /title is exactly `SHFT-42: <description>`/);
   assert.match(text, /gh issue close 42 --repo acme\/widgets/);
   assert.match(text, /Project rule: never touch \{DIR\} literally/);
   const prepared = run("brief", "42-fix-sash", "42", "prepare", out);
   assert.equal(prepared.code, 0, prepared.out);
   assert.match(readFileSync(out, "utf8"), /Preparation only/);
+  const overridden = run("brief", "42-fix-sash", "42", "ship", out, "SHFT-493");
+  assert.equal(overridden.code, 0, overridden.out);
+  assert.match(
+    readFileSync(out, "utf8"),
+    /title is exactly `SHFT-493: <description>`/,
+  );
+  assert.match(
+    run("brief", "42-fix-sash", "42", "ship", out, "bad id!").out,
+    /bad ticket id/,
+  );
   assert.match(run("brief", "42-fix-sash", "7", "ship", out).out, /not open/);
 });
 

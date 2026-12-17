@@ -53,6 +53,7 @@ or use `/reload` after installation. The skills also have direct entry points:
 /skill:fix-ci
 /skill:test-writing
 /skill:kickoff-agent 42
+/skill:architecture-scan
 ```
 
 Check installed commands for collisions with commands from other extensions.
@@ -79,6 +80,9 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
 - [kickoff-agent/](kickoff-agent/SKILL.md): dispatch a GitHub issue to a Pi agent in a fresh clone and its own
   herdr workspace, configured per project by a `kickoff.conf`; the agent ships the issue or prepares a plan.
   Unlike the review commands, its `ship` brief tells the agent to commit, push, open a PR and (if configured) merge.
+- [architecture-scan/](architecture-scan/SKILL.md): scan a whole codebase and record its architecture as it is
+  today in an evidence-cited `architecture.md` (27 fixed items, claims tagged and cited at a commit, checked by a
+  bundled script). It describes only; it writes that one file and never runs the scanned repository's code.
 
 The extension is deliberately thin. Review instructions stay in the skill,
 not a second prompt embedded in TypeScript. Finding and verdict choices can use

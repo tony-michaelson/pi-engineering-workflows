@@ -473,6 +473,7 @@ test("manifest includes every workflow and keeps publication disabled", async ()
     "./fix-ci",
     "./test-writing",
     "./kickoff-agent",
+    "./architecture-scan",
   ]);
   for (const directory of manifest.pi.skills) {
     assert.ok(manifest.files.includes(`${directory.slice(2)}/`));

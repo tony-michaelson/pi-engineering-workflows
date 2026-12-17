@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { loadSkillsFromDir } from "@earendil-works/pi-coding-agent";
 
 for (const name of [
+  "architecture-scan",
   "commit-workflow",
   "create-ladder",
   "fix-ci",

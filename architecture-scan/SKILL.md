@@ -1,6 +1,6 @@
 ---
 name: architecture-scan
-description: Scan a whole codebase and record its architecture as it is today in an evidence-cited architecture.md — deployables, module graph, domain model, key flows, data, contracts, runtime behaviour, security, operations, tests and repo history, across 27 fixed items. Load when asked to scan, map or document a repository's architecture, or to create or refresh its architecture.md. It describes and never judges or proposes changes (that is architecture-delta), and it is not a review of a diff or pull request.
+description: Scan a whole codebase and record its architecture as it is today in an evidence-cited architecture.md — deployables, module graph, domain model, key flows, data, contracts, runtime behaviour, application security, instrumentation, test design and repo history, across 26 fixed items. Load when asked to scan, map or document a repository's architecture, or to create or refresh its architecture.md. It describes and never judges or proposes changes (that is architecture-delta), it leaves hosting, CI, delivery and operations to devops-scan, and it is not a review of a diff or pull request.
 ---
 
 # Architecture scan
@@ -14,13 +14,17 @@ judgement there.
 Bundled files. Resolve their paths relative to this skill's directory, not
 the repository being scanned:
 
-- [`references/items.md`](references/items.md): the 27 items, with what to record and where to look.
+- [`references/items.md`](references/items.md): the 26 items, with what to record and where to look.
 - [`references/template.md`](references/template.md): the skeleton of `architecture.md`.
 - [`scripts/inventory.sh`](scripts/inventory.sh), [`scripts/git-stats.sh`](scripts/git-stats.sh): mechanical counting.
 - [`scripts/check-citations.py`](scripts/check-citations.py): checks the finished file.
 
 ## Ground rules
 
+- **Code architecture only.** Hosting, packaging, environments, CI,
+  delivery, monitoring and operations belong to `devops-scan`. Read their
+  files only as far as an item needs (a Dockerfile's `CMD` to find an entry
+  point) and record nothing else about them here.
 - **Read only.** Write nothing in the target repository except the one output
   file. Do not install dependencies, build, run tests or run any of the
   repository's code or scripts; read them. Do not commit, push or open a pull
@@ -82,12 +86,12 @@ reset, and the final file is built from them, not from memory.
    `architecture.md` / `ARCHITECTURE.md` (root or `docs/`). If one exists
    with a `Commit:` header from an earlier scan, this run is an **update**
    (below). If one exists that was written by hand, do not overwrite it: it
-   is evidence for item 25, and you ask where the scan should be written.
+   is evidence for item 24, and you ask where the scan should be written.
    Otherwise the output is `architecture.md` at the repository root unless
    told otherwise.
 2. **Inventory.** Run `inventory.sh <repo> <scratch>` and
    `git-stats.sh <repo> <scratch>`. Read their output before any source
-   file. From it, decide which conditional items (20, 21, 22) apply.
+   file. From it, decide which conditional items (19, 20, 21) apply.
 3. **Ask the owner once.** Put the questions in `references/items.md`
    ("Questions for the owner") in a single message, dropping any the
    repository already answers. Answers become `stated` claims. A question
@@ -100,9 +104,9 @@ reset, and the final file is built from them, not from memory.
    path that crosses a process or service boundary, and one failure path.
    Each trace produces cited evidence for items 9 to 16; file it in their
    notes as you go.
-6. **Remaining items**, 9 to 27, in order. Read `references/items.md` for
+6. **Remaining items**, 9 to 26, in order. Read `references/items.md` for
    each one before starting it.
-7. **Write** the file from the notes, using `references/template.md`. All 27
+7. **Write** the file from the notes, using `references/template.md`. All 26
    item sections appear, in order, with their numbers, even when the status
    is `n/a` or `not examined`.
 8. **Verify.** Run
@@ -111,7 +115,7 @@ reset, and the final file is built from them, not from memory.
    file is, the count of items by status, the open questions, and anything
    `not examined` with the reason.
 
-On a large repository, items 9 to 26 are independent once step 5 is done. If
+On a large repository, items 9 to 25 are independent once step 5 is done. If
 the host has subagents, one per item (or small group) may write that item's
 notes file, given the scratch directory, `items.md` and these evidence rules;
 you still write the final file and run the check yourself.
@@ -119,7 +123,7 @@ you still write the final file and run the check yourself.
 ## Sampling
 
 Read in full what is small or central: entry points, composition roots,
-shared kernels, schema and migration directories, CI configuration. Sample
+shared kernels, schema and migration directories. Sample
 what is large and repetitive (handlers, components, plugins): pick the
 largest, the most changed (`hotspots.txt`), the most imported, and one
 ordinary example, and say so in `Coverage`. A claim about "all" of something

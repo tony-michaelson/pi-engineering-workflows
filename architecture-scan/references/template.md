@@ -13,8 +13,7 @@ document), `unknown` (looked, could not tell).
 ## Summary
 
 <One page at most, readable alone: what the system is and who uses it, what
-runs, the main modules, where the data lives, how a change reaches
-production. Plain prose. Each sentence rests on claims below; name their IDs
+runs, the main modules, where the data lives, how a request flows through. Plain prose. Each sentence rests on claims below; name their IDs
 in brackets, e.g. [A2.1, A9.3].>
 
 ```mermaid
@@ -40,16 +39,16 @@ Coverage: README.md (full), docs/ (full), owner answers
 - A1.1 [stated] ... (README.md:3)
 - A1.2 [unknown] availability target; no SLO document found, owner not asked
 
-## 2. Deployables and runtime topology
+## 2. Deployables and entry points
 Status: examined
 Coverage: ...
 
-| Deployable | Entry point | Packaging | Runs on | Talks to |
-| --- | --- | --- | --- | --- |
+| Deployable | Entry point | Starts module | Talks to |
+| --- | --- | --- | --- |
 
 - A2.1 [observed] ...
 
-<Sections 3 to 27 follow the same shape, each with its number and the title
+<Sections 3 to 26 follow the same shape, each with its number and the title
 from references/items.md. Tables and diagrams are welcome inside a section;
 every fact in them also appears as a claim line so that it has an ID.>
 

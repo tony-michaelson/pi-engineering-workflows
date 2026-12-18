@@ -4,7 +4,7 @@
 usage: check-citations.py <architecture.md> [--repo DIR]
 
 Checks, against the commit named in the file's `Commit:` header:
-  - all 27 item sections are present, in order, each with a valid Status
+  - all 26 item sections are present, in order, each with a valid Status
     (and a Coverage line when examined or sampled);
   - every claim line is `- A<item>.<n> [tag] text`, in its own item's
     section, with a known tag and an ID used once (retired IDs included);
@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ITEMS = 27
+ITEMS = 26
 STATUSES = {"examined", "sampled", "not examined", "n/a"}
 TAGS = {"observed", "inferred", "stated", "unknown"}
 

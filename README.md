@@ -54,6 +54,7 @@ or use `/reload` after installation. The skills also have direct entry points:
 /skill:test-writing
 /skill:kickoff-agent 42
 /skill:architecture-scan
+/skill:devops-scan
 ```
 
 Check installed commands for collisions with commands from other extensions.
@@ -80,9 +81,13 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
 - [kickoff-agent/](kickoff-agent/SKILL.md): dispatch a GitHub issue to a Pi agent in a fresh clone and its own
   herdr workspace, configured per project by a `kickoff.conf`; the agent ships the issue or prepares a plan.
   Unlike the review commands, its `ship` brief tells the agent to commit, push, open a PR and (if configured) merge.
-- [architecture-scan/](architecture-scan/SKILL.md): scan a whole codebase and record its architecture as it is
-  today in an evidence-cited `architecture.md` (27 fixed items, claims tagged and cited at a commit, checked by a
+- [architecture-scan/](architecture-scan/SKILL.md): scan a whole codebase and record the architecture of its code as
+  it is today in an evidence-cited `architecture.md` (26 fixed items, claims tagged and cited at a commit, checked by a
   bundled script). It describes only; it writes that one file and never runs the scanned repository's code.
+- [devops-scan/](devops-scan/SKILL.md): scan how a codebase is built, merged, released and run, and record it in an
+  evidence-cited `devops.md` (23 fixed items: branch model, merge rules as configured and as practised, CI, deploy and
+  release flow, store distribution, secrets, operations). With permission it reads GitHub through `gh`; it changes no
+  setting, run or environment.
 
 The extension is deliberately thin. Review instructions stay in the skill,
 not a second prompt embedded in TypeScript. Finding and verdict choices can use

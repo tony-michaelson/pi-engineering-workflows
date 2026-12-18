@@ -34,6 +34,7 @@
     "test-writing/",
     "kickoff-agent/",
     "architecture-scan/",
+    "devops-scan/",
     "README.md"
   ],
   "pi": {
@@ -57,7 +58,8 @@
       "./fix-ci",
       "./test-writing",
       "./kickoff-agent",
-      "./architecture-scan"
+      "./architecture-scan",
+      "./devops-scan"
     ]
   },
   "engines": {
@@ -78,7 +80,7 @@
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint extensions lib tests && bash -n scripts/submit-review-batch.sh && bash -n scripts/respond-review-thread.sh && bash -n kickoff-agent/scripts/dispatch.sh && bash -n architecture-scan/scripts/inventory.sh && bash -n architecture-scan/scripts/git-stats.sh",
+    "lint": "biome lint extensions lib tests && bash -n scripts/submit-review-batch.sh && bash -n scripts/respond-review-thread.sh && bash -n kickoff-agent/scripts/dispatch.sh && bash -n architecture-scan/scripts/inventory.sh && bash -n architecture-scan/scripts/git-stats.sh && bash -n devops-scan/scripts/inventory.sh && bash -n devops-scan/scripts/github-facts.sh",
     "format:check": "biome format extensions lib tests package.json tsconfig.json biome.json",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   }

@@ -7,6 +7,7 @@ for (const name of [
   "architecture-scan",
   "commit-workflow",
   "create-ladder",
+  "devops-scan",
   "fix-ci",
   "kickoff-agent",
   "spec",

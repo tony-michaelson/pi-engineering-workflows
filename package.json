@@ -37,6 +37,8 @@
     "devops-scan/",
     "architecture-delta/",
     "devops-delta/",
+    "architecture-delta-specs/",
+    "devops-delta-specs/",
     "README.md"
   ],
   "pi": {
@@ -63,7 +65,9 @@
       "./architecture-scan",
       "./devops-scan",
       "./architecture-delta",
-      "./devops-delta"
+      "./devops-delta",
+      "./architecture-delta-specs",
+      "./devops-delta-specs"
     ]
   },
   "engines": {

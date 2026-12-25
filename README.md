@@ -57,6 +57,8 @@ or use `/reload` after installation. The skills also have direct entry points:
 /skill:devops-scan
 /skill:architecture-delta
 /skill:devops-delta
+/skill:architecture-delta-specs
+/skill:devops-delta-specs
 ```
 
 Check installed commands for collisions with commands from other extensions.
@@ -97,6 +99,12 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
 - [devops-delta/](devops-delta/SKILL.md): the same recommend-and-confirm flow over the 23 items of `devops.md` from
   `devops-scan`: branch model, merge rules, CI, release flow, store distribution, secrets, operations. It writes
   `devops-delta.md` and changes no setting or pipeline.
+- [architecture-delta-specs/](architecture-delta-specs/SKILL.md): turn the gaps in `architecture-delta.md` into work.
+  It groups them into work packages, orders them so the code keeps shipping, and writes one spec brief per package
+  plus an initiative file that shows where every gap went. The engineer confirms the plan; a brief feeds `/skill:spec`.
+  A bundled script checks the result. It changes no code.
+- [devops-delta-specs/](devops-delta-specs/SKILL.md): the same for the gaps in `devops-delta.md`, ordered so that
+  nothing blocks shipping while branch rules, pipelines, release flow and operations change. It changes no setting.
 
 The extension is deliberately thin. Review instructions stay in the skill,
 not a second prompt embedded in TypeScript. Finding and verdict choices can use

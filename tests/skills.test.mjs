@@ -5,10 +5,12 @@ import { loadSkillsFromDir } from "@earendil-works/pi-coding-agent";
 
 for (const name of [
   "architecture-delta",
+  "architecture-delta-specs",
   "architecture-scan",
   "commit-workflow",
   "create-ladder",
   "devops-delta",
+  "devops-delta-specs",
   "devops-scan",
   "fix-ci",
   "kickoff-agent",

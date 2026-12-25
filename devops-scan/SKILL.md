@@ -8,7 +8,7 @@ description: Scan how a codebase is built, merged, released and run, and record 
 Record how a codebase gets from a developer's branch to production, and how
 it is run there, **as it is today**, in one `devops.md` that can live in the
 repository. The scan describes. It does not say whether a practice is good
-and proposes nothing: a later delta skill reads this file and makes those
+and proposes nothing: `devops-delta` reads this file and makes those
 judgements, so a description that is wrong here becomes a wrong judgement
 there.
 

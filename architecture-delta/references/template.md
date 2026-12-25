@@ -33,6 +33,8 @@ flowchart LR
 - Quality priorities, in order: <from AT1.2>
 - Compliance: <none | ...>
 
+<Each line ends with its source: the engineer, or a scan claim ID.>
+
 ## Progress
 
 | Item | Decisions | Met | Gap | Cannot judge | Deferred | Pending |
@@ -57,6 +59,8 @@ flowchart LR
   Priority: now | next | later
 - AT1.3 [deferred] <the question>
   Revisit: <when, or what must be known first>
+- AT1.4 [n/a] <why it does not apply> [A1.2]
+- AT1.5 [pending] <the question>
 
 <Sections 2 to 26 follow the same shape, each with its number and the title
 from the scan. An item whose subject is absent keeps its section, with each
@@ -77,7 +81,3 @@ engineer. Gaps that others depend on come first.>
 
 <Each `cannot judge` decision with the scan claim or missing access that
 would settle it.>
-
-## Changed decisions
-
-<Only after an update: decision ID, the old target, the date it changed.>

@@ -29,18 +29,23 @@ the repository being worked on:
    run first. Do not gather the facts yourself and do not work from a
    hand-written document.
 2. **Check it is usable.** Run the scan's own checker if `devops-scan` is
-   installed. Then compare the scan with today: its `Commit:` against `HEAD`
-   (list the files changed since under `.github/`, infrastructure, deploy and
-   mobile config), and its `Scanned:` date (settings read from the provider
-   go stale; say so when it is more than 30 days old). If it is behind, tell
+   installed. If it reports problems, show them and stop: a scan that fails
+   its own check is repaired by `devops-scan`, not worked around here. Then
+   compare the scan with today: its `Commit:` against `HEAD` (list the files
+   changed since under `.github/`, infrastructure, deploy and mobile
+   config), and its `Scanned:` date (settings read from the provider go
+   stale; say so when it is more than 30 days old). If it is behind, tell
    the engineer what changed and ask whether to refresh the scan first or to
    proceed. Their call.
-3. **Find an earlier delta.** An existing `devops-delta.md` makes this run a
+3. **Find an earlier delta.** `devops-delta.md` is written in the same
+   directory as the scan. If one is already there, this run is a
    **continuation or update** (below). Never start over on top of one.
 
 ## Ground rules
 
-- **Facts come from the scan only.** Every as-is statement names the scan's
+- **Facts come from the scan only.** The one exception is the context
+  answers of workflow step 1, which are recorded under "Context" as the
+  engineer's. Every as-is statement names the scan's
   claim IDs (`D4.2`). If a fact you need is `unknown`, `not examined` or
   absent, the decision is still taken, and its verdict is `cannot judge`.
   If the scan looks wrong, say so and suggest a scan update; do not edit
@@ -49,8 +54,10 @@ the repository being worked on:
   apart from writing `devops-delta.md`. Do not commit, push or open a pull
   request unless asked.
 - **A decision is the engineer's.** Never record a decision as taken that the
-  engineer did not make. Silence, an unanswered prompt or a cancelled
-  selection is `pending`.
+  engineer did not make. Only an explicit reply decides: `ok`, a chosen
+  option, an answer in their own words, or `accept the rest`. An empty
+  reply, an unanswered prompt or a cancelled selection leaves the decision
+  `pending`.
 - **A gap names its cost.** A difference between today and the target is a
   gap only with a sentence on what leaving it costs, resting on scan claims
   where it can. "Best practice says so" is not a cost.
@@ -74,6 +81,10 @@ For each decision in `references/decisions.md`, in this order:
    environment names and numbers from the scan, not the catalogue's generic
    wording.
 
+When the facts a decision rests on are `unknown` or `not examined` in the
+scan, recommend the catalogue's target and say that today's state is not
+known.
+
 A decision that does not apply (no mobile app, no infrastructure in scope) is
 recorded `n/a` with the claim that shows it, without asking. You may add a
 decision the catalogue lacks when the scan shows something that needs one;
@@ -84,7 +95,8 @@ give it the next free number in its item.
 1. **Context.** The right target depends on a few things the scan may not
    hold: team size, whether there are paying users, how often the engineer
    wants to release, and any compliance regime. Ask only for those the scan
-   or an existing `architecture-delta.md` does not answer, in one prompt.
+   or an existing `architecture-delta.md` does not answer, in one prompt. In
+   the same prompt ask the engineer's role, for the `Decided by:` header.
 2. **Explain the session** in a few lines: the number of items and
    decisions, that progress is saved after every item, and the shortcuts:
    accept everything shown, `later` to defer, `accept the rest` to take
@@ -99,14 +111,19 @@ give it the next free number in its item.
       from the recommendation and is a workable choice, "keep as is" is one
       of the answers.
    d. Ask (next section). At most four decisions in one prompt; an item with
-      more takes two.
+      more takes as many prompts as that needs.
    e. Write the item's section to `devops-delta.md` straight away, with the
-      verdict for each decision, then move on. Do not replay what was just
+      verdict for each decision and, for a gap, a proposed priority, and
+      update the "Progress" table. Then move on. Do not replay what was just
       decided.
-4. **Order the gaps.** When the items are done, list every gap with a
-   proposed priority: `now` (it is costing something today or blocks other
-   gaps), `next`, `later`. Put gaps that others depend on first. Show the
-   list once and ask the engineer to accept or reorder it.
+4. **Order the gaps.** When the items are done, list every gap with its
+   proposed priority: `now` (it is costing something today, or another gap
+   cannot be closed until it is), `next` (worth closing once the `now` gaps
+   are done), `later` (closed only when the code or setting it concerns is
+   being changed anyway). Put gaps that others depend on first. Show the
+   list once and ask the engineer to accept or reorder it. Write the agreed
+   order to "Gaps in order", correct each decision's `Priority:` line to
+   match, and write the "Summary".
 5. **Verify.** Run `check-delta.py <devops-delta.md> --scan <devops.md>`,
    fix what it reports, rerun until clean. Then report: where the file is,
    the counts (decided, deferred, pending; met, gap, cannot judge), the
@@ -123,8 +140,8 @@ in a call. The header is the decision ID. The first option is the
 recommendation, labelled "(Recommended)", its description carrying the reason
 and what would change. Then the other answers, including "Keep as is" when it
 applies. Leave room for the tool's free-text choice: that is how the engineer
-gives an answer of their own. If the answer is "decide later", record
-`deferred`.
+gives an answer of their own. The engineer defers a decision by typing `later` there; record
+`deferred`, with what they said about when to revisit, or "not stated".
 
 **Without one**, print the item like this and wait:
 
@@ -144,12 +161,14 @@ Reply `ok` to accept every recommendation. To change one: `4.1 b`,
 `4.2: <your own answer>`, `4.3 later`.
 ```
 
-In both cases: `ok`, `yes`, `y` or an empty reply accepts every
-recommendation shown. If the engineer asks a question or pushes back, answer
+In both cases: `ok`, `yes` or `y` accepts every recommendation shown. If the engineer asks a question or pushes back, answer
 it, adjust the recommendation if they are right, and ask again; do not record
 anything until they choose. If they say `accept the rest`, take the
 recommendation for every remaining decision without prompting, mark each
-"accepted in bulk" in its `Why:` line, and still show the gap list at the end.
+"accepted in bulk" in its `Why:` line, and still show the gap list at the
+end. A decision whose recommendation depends on something only the engineer
+knows (the catalogue says "confirm with the engineer" or "name the winner"
+and the scan does not settle it) is not accepted in bulk: ask it.
 
 ## Recording a decision
 
@@ -166,10 +185,14 @@ detail lines:
   Priority: next
 ```
 
-- **Tag**, exactly one of: `accepted` (the recommendation), `chosen` (another
-  listed answer), `custom` (the engineer's own answer, in their words),
-  `deferred` (with `Revisit:` saying when or what is needed first), `n/a`
-  (with the reason), `pending` (not asked or not answered).
+- **Tag**, exactly one of: `accepted` (the recommendation, including a
+  recommendation to keep today's state), `chosen` (another listed answer,
+  including "keep as is" when that was not the recommendation), `custom`
+  (the engineer's own answer, in their words), `deferred` (followed by a
+  `Revisit:` line saying when, or what is needed first), `n/a` (the text
+  after the tag gives the reason and the scan claim that shows it),
+  `pending` (not asked, not answered, or in an item left out of this
+  session).
 - The text after the tag states the **target** as a fact about the future
   repository, specific enough to tell later whether it has been met.
 - `Why:` is the engineer's reason when they gave one.
@@ -186,7 +209,8 @@ With an existing `devops-delta.md`:
 - **Same scan commit**: continue. Ask only the `pending` and `deferred`
   decisions, unless the engineer asks to revisit others.
 - **Newer scan**: keep every decision. Recompute `As-is:` and `Verdict:` for
-  each against the new scan and report what moved (gaps closed, gaps opened,
+  each against the new scan, replacing any claim ID the new scan retired,
+  and report what moved (gaps closed, gaps opened,
   verdicts now judgeable). Offer to revisit a decision only when the facts it
   rested on changed. Set `Previous scan commit:`.
 - A decision the engineer changes keeps its ID; add `Was:` with the old

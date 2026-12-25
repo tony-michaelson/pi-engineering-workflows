@@ -3,7 +3,9 @@
 Item numbers are those of `architecture-scan`. Each decision has a permanent
 ID (`AT<item>.<n>`), the **recommended** target, and under **Otherwise** the
 other reasonable answers with the condition under which each becomes the
-recommendation. The recommendation is a starting point: SKILL.md ("Forming a
+recommendation. "*Otherwise:* none" means the catalogue lists no alternative; the engineer
+may still keep today's state or give an answer of their own. The
+recommendation is a starting point: SKILL.md ("Forming a
 recommendation") says how the scan and earlier answers change it.
 
 The defaults assume a product team of one to twenty engineers and a system
@@ -508,8 +510,8 @@ behind or unmaintained, and licences are on an allowed list.
 **AT23.1 Owners.** Every path has an owner in `CODEOWNERS`.
 *Otherwise:* no `CODEOWNERS`, with fewer than four engineers.
 
-**AT23.2 No single-author modules.** Every module that matters has had at
-least two authors in the last year. Where the scan shows one, a second
+**AT23.2 No single-author modules.** Every module on a key flow (AT8.1) or
+among the hotspots (AT22.1) has had at least two authors in the last year. Where the scan shows one, a second
 person is brought in through review, pairing or a written walkthrough.
 *Otherwise:* documented walkthroughs only, when solo.
 
@@ -519,8 +521,9 @@ boundaries match team boundaries, so that most changes need one team.
 
 ## 24. Decisions, and docs versus code
 
-**AT24.1 Decision records.** Significant decisions are short records in the
-repository (`docs/adr/`), one each, with the context and what was rejected.
+**AT24.1 Decision records.** A decision that adds, removes or replaces a
+module, store, interface, deployable or major dependency is a short record
+in the repository (`docs/adr/`), one each, with the context and what was rejected.
 The decisions taken in this delta are the first entries.
 *Otherwise:* none.
 
@@ -541,8 +544,8 @@ A part with no reason on record is a candidate to retire.
 
 **AT25.2 Buy the undifferentiated.** In-house code that duplicates a
 dependency already present, or a commodity product, is replaced by it.
-*Otherwise:* keep the in-house code, when it is small, stable and
-understood.
+*Otherwise:* keep the in-house code, when the scan shows it small, rarely
+changed and free of bug-fix commits.
 
 **AT25.3 Finish migrations.** Each migration in progress has an owner and
 an end date, and is finished or reverted before another starts.

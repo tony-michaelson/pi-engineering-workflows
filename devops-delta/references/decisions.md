@@ -3,7 +3,9 @@
 Item numbers are those of `devops-scan`. Each decision has a permanent ID
 (`DT<item>.<n>`), the **recommended** target, and under **Otherwise** the
 other reasonable answers with the condition under which each becomes the
-recommendation. The recommendation is a starting point: SKILL.md ("Forming a
+recommendation. "*Otherwise:* none" means the catalogue lists no alternative; the engineer
+may still keep today's state or give an answer of their own. The
+recommendation is a starting point: SKILL.md ("Forming a
 recommendation") says how the scan and earlier answers change it.
 
 The defaults assume a product team of one to twenty engineers shipping a
@@ -34,7 +36,8 @@ production. *Otherwise:* none.
 ## 2. Environments
 
 **DT2.1 The set of environments.** Local, staging and production, plus a
-preview per pull request where the platform makes it cheap. No shared,
+preview per pull request where the platform creates one with no
+infrastructure of the team's own. No shared,
 long-lived "dev" environment. *Otherwise:* local and production only (with
 previews), when solo or before launch; an added pre-production environment,
 when a compliance regime or a client contract demands sign-off there.
@@ -150,8 +153,8 @@ merge automatically when they are patch or minor and the gate is green.
 ## 7. CI pipelines as defined
 
 **DT7.1 When the gate runs.** On every pull request and on every push to a
-long-lived branch. Path filters are used only where a measured saving
-justifies the risk of a skipped check. *Otherwise:* the gate runs locally
+long-lived branch. A path filter is used only where the scan's run
+durations show what it saves, and never on a required check. *Otherwise:* the gate runs locally
 and its result is attested to the pull request as a status, when it cannot
 run on the available runners; the status is then the required check.
 

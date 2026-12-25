@@ -30,6 +30,8 @@ brackets, e.g. [DT4.1, DT11.1].>
 - Release cadence wanted: <...>
 - Compliance: <none | ...>
 
+<Each line ends with its source: the engineer, or a scan claim ID.>
+
 ## Progress
 
 | Item | Decisions | Met | Gap | Cannot judge | Deferred | Pending |
@@ -54,6 +56,8 @@ brackets, e.g. [DT4.1, DT11.1].>
   Priority: now | next | later
 - DT1.3 [deferred] <the question>
   Revisit: <when, or what must be known first>
+- DT1.4 [n/a] <why it does not apply> [D1.2]
+- DT1.5 [pending] <the question>
 
 <Sections 2 to 23 follow the same shape, each with its number and the title
 from the scan. An item whose subject is absent keeps its section, with each
@@ -74,7 +78,3 @@ engineer. Gaps that others depend on come first.>
 
 <Each `cannot judge` decision with the scan claim or missing access that
 would settle it.>
-
-## Changed decisions
-
-<Only after an update: decision ID, the old target, the date it changed.>

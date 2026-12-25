@@ -35,6 +35,8 @@
     "kickoff-agent/",
     "architecture-scan/",
     "devops-scan/",
+    "architecture-delta/",
+    "devops-delta/",
     "README.md"
   ],
   "pi": {
@@ -59,7 +61,9 @@
       "./test-writing",
       "./kickoff-agent",
       "./architecture-scan",
-      "./devops-scan"
+      "./devops-scan",
+      "./architecture-delta",
+      "./devops-delta"
     ]
   },
   "engines": {

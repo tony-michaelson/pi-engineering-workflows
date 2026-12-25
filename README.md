@@ -55,6 +55,8 @@ or use `/reload` after installation. The skills also have direct entry points:
 /skill:kickoff-agent 42
 /skill:architecture-scan
 /skill:devops-scan
+/skill:architecture-delta
+/skill:devops-delta
 ```
 
 Check installed commands for collisions with commands from other extensions.
@@ -88,6 +90,13 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
   evidence-cited `devops.md` (23 fixed items: branch model, merge rules as configured and as practised, CI, deploy and
   release flow, store distribution, secrets, operations). With permission it reads GitHub through `gh`; it changes no
   setting, run or environment.
+- [architecture-delta/](architecture-delta/SKILL.md): decide the target architecture with the engineer and record the
+  gap. It needs the `architecture.md` from `architecture-scan`; for each of its 26 items it shows the as-is facts,
+  recommends a target and asks the engineer to accept it, pick another answer or give their own. It writes
+  `architecture-delta.md` (decisions, verdicts, ordered gaps, checked by a bundled script) and changes no code.
+- [devops-delta/](devops-delta/SKILL.md): the same recommend-and-confirm flow over the 23 items of `devops.md` from
+  `devops-scan`: branch model, merge rules, CI, release flow, store distribution, secrets, operations. It writes
+  `devops-delta.md` and changes no setting or pipeline.
 
 The extension is deliberately thin. Review instructions stay in the skill,
 not a second prompt embedded in TypeScript. Finding and verdict choices can use

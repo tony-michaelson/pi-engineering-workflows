@@ -9,7 +9,7 @@ description: Decide, with the engineer, what "right" looks like for how a codeba
 today. This skill decides, **with the engineer who runs it**, what the target
 is, and records the difference. Its output, `devops-delta.md`, holds for each
 of the scan's 23 items: the decisions taken, the as-is facts they are judged
-against, and whether there is a gap. A later skill turns the gaps into specs.
+against, and whether there is a gap. `devops-delta-specs` turns the gaps into specs.
 
 The engineer decides. You recommend, with a reason, and make it cheap to
 accept the recommendation and move on.
@@ -220,5 +220,5 @@ With an existing `devops-delta.md`:
 
 The file is done when the check passes and no decision is `pending`, or the
 engineer chose to stop with some pending. Do not write specs, tickets or
-implementation steps here, and do not start closing gaps: say that the gaps
-are ready to be turned into specs.
+implementation steps here, and do not start closing gaps: say that `devops-delta-specs`
+turns the gaps into specs.

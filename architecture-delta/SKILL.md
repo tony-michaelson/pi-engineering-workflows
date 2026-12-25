@@ -8,7 +8,7 @@ description: Decide, with the engineer, what the right architecture is for a cod
 `architecture-scan` recorded how the code is built today. This skill decides, **with the engineer who runs it**, what the target
 is, and records the difference. Its output, `architecture-delta.md`, holds for each
 of the scan's 26 items: the decisions taken, the as-is facts they are judged
-against, and whether there is a gap. A later skill turns the gaps into specs.
+against, and whether there is a gap. `architecture-delta-specs` turns the gaps into specs.
 
 The engineer decides. You recommend, with a reason, and make it cheap to
 accept the recommendation and move on.
@@ -219,5 +219,5 @@ With an existing `architecture-delta.md`:
 
 The file is done when the check passes and no decision is `pending`, or the
 engineer chose to stop with some pending. Do not write specs, tickets or
-implementation steps here, and do not start closing gaps: say that the gaps
-are ready to be turned into specs.
+implementation steps here, and do not start closing gaps: say that `architecture-delta-specs`
+turns the gaps into specs.

@@ -7,15 +7,16 @@ initiative: devops-delta
 # <The outcome, as a state that will be true: "Every change reaches main through a pull request with the gate required">
 
 Size: small | spec
-Priority: now | next
+Priority: now | next | later
 Closes: DT5.1, DT5.3, DT6.1
 Depends on: <stem of another brief, or none>
 Unblocks: <stems, or none>
 
 Written by `devops-delta-specs` from `devops-delta.md` (scan commit
 <7-character SHA>). The targets are the engineer's decisions. The approach is
-a proposal. Claim this brief by adding `owner:` to the frontmatter; a brief
-of size `spec` then goes through the spec skill, which replaces this body.
+a proposal. Claim this brief by adding `owner:` to the frontmatter. A brief
+of size `spec` then goes through the spec skill, which replaces this body
+and removes `kind:`.
 
 ## Problem
 

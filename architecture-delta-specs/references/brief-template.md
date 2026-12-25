@@ -4,18 +4,19 @@ requester: <login of the engineer who ran architecture-delta-specs>
 initiative: architecture-delta
 ---
 
-# <The outcome, as a state that will be true: "No package imports another package's internal files, and the gate enforces it">
+# <The outcome, as a state that will be true: "The gate rejects any import of another package's internal files">
 
 Size: small | spec
-Priority: now | next
+Priority: now | next | later
 Closes: AT5.1, AT5.2, AT5.4
 Depends on: <stem of another brief, or none>
 Unblocks: <stems, or none>
 
 Written by `architecture-delta-specs` from `architecture-delta.md` (scan commit
 <7-character SHA>). The targets are the engineer's decisions. The approach is
-a proposal. Claim this brief by adding `owner:` to the frontmatter; a brief
-of size `spec` then goes through the spec skill, which replaces this body.
+a proposal. Claim this brief by adding `owner:` to the frontmatter. A brief
+of size `spec` then goes through the spec skill, which replaces this body
+and removes `kind:`.
 
 ## Problem
 

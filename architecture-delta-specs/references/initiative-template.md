@@ -22,7 +22,7 @@ directory. A brief of size `small` is implemented as it stands; one of size
 
 | # | Brief | Outcome | Size | Priority | Depends on | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `no-import-cycles` | No package imports another's internal files, and the gate enforces it | spec | now | | open |
+| 1 | `no-import-cycles` | The gate rejects any import of another package's internal files | spec | now | | open |
 | 2 | ... | | | | | |
 
 State is `open`, `claimed` (the brief has an owner) or `done` (every decision
@@ -40,8 +40,9 @@ closes it, or `parked` with the reason.>
 
 ## Needs the engineer
 
-<Every `Fork:` and open question from the briefs that blocks starting, with
-the brief it is in. "Nothing." when there is none.>
+<One line per `Fork:` or open question that blocks starting a package: the
+brief's stem and the question's title. The detail stays in the brief.
+"Nothing." when there is none.>
 
 ## Not planned here
 

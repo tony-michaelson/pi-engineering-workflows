@@ -12,8 +12,8 @@ Checks:
   - each brief names its initiative, mentions every decision the coverage
     table assigns to it, and mentions no decision the delta does not hold;
   - a brief that is still a stub (`kind: request-for-spec`) has the required
-    sections, an `Acceptance criteria` section with numbered items, and no
-    `owner:`;
+    sections, a `requester:`, and an `Acceptance criteria` section with
+    numbered items;
   - every brief in "Packages, in order" has at least one decision in
     "Coverage", unless its state is done.
 
@@ -148,8 +148,6 @@ def check(initiative_path, initiative, delta):
             problems.append(f"{path.name}: {ident} is not a decision in the delta")
         if fields.get("kind") != "request-for-spec":
             continue
-        if fields.get("owner"):
-            problems.append(f"{path.name}: has an owner but is still 'kind: request-for-spec'; a claimed brief drops the kind")
         if not fields.get("requester"):
             problems.append(f"{path.name}: frontmatter needs 'requester:'")
         headings = {found.group(1).strip() for found in map(HEADING.match, text.splitlines()) if found}

@@ -40,8 +40,9 @@ closes it, or `parked` with the reason.>
 
 ## Needs the engineer
 
-<Every `Fork:` and open question from the briefs that blocks starting, with
-the brief it is in. "Nothing." when there is none.>
+<One line per `Fork:` or open question that blocks starting a package: the
+brief's stem and the question's title. The detail stays in the brief.
+"Nothing." when there is none.>
 
 ## Not planned here
 

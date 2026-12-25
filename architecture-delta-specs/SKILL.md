@@ -51,7 +51,10 @@ the repository being worked on:
   name and its callers. Do not run it, and do not correct the scan from what
   you read: if the code contradicts a claim, say so in the brief's open
   questions and in the report.
-- **Change nothing.** Write only the initiative file and the briefs. Do not
+  A fact you read there and use in a brief carries its `path:line`.
+- **Change nothing.** Write only the initiative file and the briefs. Never
+  overwrite a file in the specs directory that this skill did not write:
+  pick another stem. Do not
   edit `architecture.md` or `architecture-delta.md`, change code or
   configuration, or start closing a gap. Do not commit, push or open a pull
   request unless asked.
@@ -82,11 +85,13 @@ own. Group by what has to be touched together, not by scan item:
 - A gap that only makes sense once another is closed goes after it, in the
   same package if they ship together, otherwise in a later one.
 - Do not mix priorities. A `now` gap does not wait in a package of `later`
-  gaps.
+  gaps. A gap that a higher-priority gap depends on takes that higher
+  priority, and the plan says so.
 - A package has one outcome that can be said in a sentence and checked. If
   the sentence needs "and", split it.
-- `later` gaps are `parked` by default, with the reason "priority later".
-  The engineer may pull any of them into a package.
+- `later` gaps are `parked` by default, with the reason "priority later",
+  unless a package depends on them. The engineer may pull any of them into
+  a package.
 
 Give each package a **size**: `small` (one pull request, no fork; it is
 implemented from the brief) or `spec` (several steps, a data or interface
@@ -125,13 +130,14 @@ override it:
    decisions it closes, size, priority, what it depends on. List the parked
    gaps under it. Ask the engineer to confirm in one prompt. `ok` accepts
    the plan; otherwise they say what to merge, split, move, reorder, park or
-   un-park. Change the plan and show it again until they accept. With a
+   un-park. Change the plan and show it again until they accept. Write no file
+   before the plan is accepted; an empty reply is not acceptance. With a
    structured question tool, offer "Accept the plan (Recommended)" and
    "Change it", and take the changes in free text.
-3. **Ask for what the briefs need and only the engineer knows**, in the
-   same prompt or the next: their login for `requester:` if `git config
-   user.email` does not give it, and a target date for the initiative if
-   they have one.
+3. **Fill in who and when.** The initiative's `owner:` and each brief's
+   `requester:` are the engineer's login: the part of `git config
+   user.email` before the `@`. Ask only if that is empty. Ask once whether
+   the initiative has a target date; none is a valid answer.
 4. **Write the initiative file** from `references/initiative-template.md`,
    named `architecture-delta.initiative.md`, in the specs directory.
 5. **Write one brief per package** from `references/brief-template.md`, in
@@ -170,7 +176,8 @@ With an existing `architecture-delta.initiative.md`:
 
 - Read the current delta. A decision that was in a package and is now `met`
   moves from "Coverage" to "Closed" with the date. A package whose decisions
-  are all closed is marked done in the package table.
+  are all closed is marked `done` in the package table; one whose brief has
+  gained an `owner:` or lost its `kind:` is marked `claimed`.
 - A new gap is proposed for an existing package that has not been started,
   or for a new package. Ask as in step 2, showing only what changed.
 - Never rewrite a brief that has been claimed: one whose frontmatter no

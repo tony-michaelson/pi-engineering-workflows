@@ -100,9 +100,10 @@ Pi may assign numeric command suffixes when multiple extensions use the same nam
   `devops-scan`: branch model, merge rules, CI, release flow, store distribution, secrets, operations. It writes
   `devops-delta.md` and changes no setting or pipeline.
 - [architecture-delta-specs/](architecture-delta-specs/SKILL.md): turn the gaps in `architecture-delta.md` into work.
-  It groups them into work packages, orders them so the code keeps shipping, and writes one spec brief per package
-  plus an initiative file that shows where every gap went. The engineer confirms the plan; a brief feeds `/skill:spec`.
-  A bundled script checks the result. It changes no code.
+  It groups them into work packages, orders them so the code keeps shipping, and writes one full ten-section spec per
+  package (the `/skill:spec` format) plus an initiative file that shows where every gap went. The engineer confirms the
+  plan and settles the design forks, each with a recommendation; the specs feed `/skill:ladder`. A bundled script
+  checks the result. It changes no code.
 - [devops-delta-specs/](devops-delta-specs/SKILL.md): the same for the gaps in `devops-delta.md`, ordered so that
   nothing blocks shipping while branch rules, pipelines, release flow and operations change. It changes no setting.
 

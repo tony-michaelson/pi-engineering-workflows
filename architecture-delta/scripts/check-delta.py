@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a architecture-delta output file against the scan it rests on.
+"""Check an architecture-delta output file against the scan it rests on.
 
 usage: check-delta.py <architecture-delta.md> --scan <architecture.md>
 
